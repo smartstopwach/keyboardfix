@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "keyboardfix — Alt se focus na chhine",
+  "version": "1.0.0",
+  "description": "Akela Alt dabane par search bar ka focus chala jaata hai. Ye extension focus wapas laata hai aur Alt+J ko har site par kaam karwata hai.",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "keyboardfix"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "commands": {
+    "focus-search": {
+      "suggested_key": { "default": "Alt+J" },
+      "description": "Search bar / input par wapas focus (Alt+J)"
+    }
+  }
+}

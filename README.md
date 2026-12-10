@@ -1,44 +1,82 @@
 # keyboardfix — "sirf Alt" se browser ka 3-dot menu band karo
 
-## Problem
-Browser (Chrome / Edge / Firefox) me **akela Alt** dabane par `...` (3-dot) menu / menu bar focus le leta hai.
-Fir typing slow ho jaati hai, search bar se focus chala jaata hai, wapas click karna padta hai.
+Browser (Chrome / Edge / Brave / Firefox) me **akela Alt** dabane par `...` (3-dot) / menu bar
+focus le leta hai. Fir typing slow ho jaati hai, search bar se focus chala jaata hai, wapas click
+karna padta hai. Ye Alt+J mapping ka fault nahi — Windows + Chromium ka built-in Alt behaviour hai.
 
-Ye aapki Alt+J mapping ka fault nahi hai — Windows/Chrome ka built-in Alt behaviour hai, aur isme koi
-native "off" switch nahi hai. Isliye ek chhota AutoHotkey wrapper chahiye jo:
+Is repo me **do** solutions hain:
 
-- **sirf Alt** → kuch na kare (menu band)
-- **Alt + koi bhi key** → normal chale (Alt+Tab, Alt+F4, Alt+F-keys, Alt+J, Alt+D…)
-- **Ctrl / Shift / Win shortcuts** → bilkul untouched
+| # | Kya | Kab use karein |
+|---|-----|----------------|
+| 1 | `extension/` — Chrome/Edge extension (MV3) | Browser me hi problem hai. Sabse simple, install karke bas. |
+| 2 | `keyboardfix.ahk` — AutoHotkey v2 script | Poore Windows me (VS Code, Notepad, Explorer) ek saath chahiye. |
 
-## Install (Windows 11)
-1. AutoHotkey **v2** install karo: <https://www.autohotkey.com> (default v2).
-2. `keyboardfix.ahk` double-click karo → tray me icon aa jayega, bas.
-3. Chrome me test karo: sirf Alt dabao → menu focus nahi hoga, typing chalti rahegi.
-4. Alt+Tab, Alt+F4, Alt+J check karo → sab kaam karenge.
+---
 
-Startup pe auto chalane ke liye: `Win+R` → `shell:startup` → `keyboardfix.ahk` ka shortcut wahin paste karo.
+## 1) Extension (recommended)
 
-## Settings (file ke top pe)
+### Install
+1. Chrome / Edge me `chrome://extensions` kholo → **Developer mode** ON.
+2. **Load unpacked** → is repo ka `extension/` folder select karo.
+3. Toolbar me icon dikhega. Kisi bhi site par sirf **Alt** dabao → focus wapas input par
+   aa jayega (blue outline flash dikhega).
+4. **Alt+J** ab page ke search bar / input par le jaayega (aapki mapping bani rahegi).
+
+### Kya karta hai
+- **Solo Alt guard** — Alt ka koi chord nahi tha (sirf tap) → focus us input par wapas, jahan tha.
+- **Value restore** — kuch sites Alt par input ka text gira deti hain → wapas likh deta hai.
+- **Alt+J mapping** — `auto` / `search` / `page` / `firstInput` target chun sakte ho.
+- **Blue flash** — pata chale ki fix laga.
+- Popup se har cheez ON/OFF. Settings `chrome.storage.sync` me, device ke across sync.
+
+### Alt+J clash ho to
+Chrome ki apni shortcut list khaali kar do ya badal do:
+`chrome://extensions/shortcuts` → **keyboardfix** → *focus-search* → `Alt+J`.
+
+### Note
+- Ye extension **kuch bhi collect / upload nahi karta**. `storage` + `activeTab` bas.
+- `about:` / `chrome://` pages par Chrome kisi bhi extension ko inject nahi karta — wahan sirf
+  AHK script ya Windows setting se fix hoga.
+- Firefox port chahiye to batao — `manifest.json` me `browser_specific_settings` add karna padega.
+
+---
+
+## 2) AutoHotkey script (poore Windows ke liye)
+
+1. [AutoHotkey **v2**](https://www.autohotkey.com) install karo.
+2. `keyboardfix.ahk` double-click → tray me icon.
+3. Auto-start ke liye `Win+R` → `shell:startup` → script ka shortcut wahin daalo.
+
+- sirf **Alt** → kuch nahi (menu band)
+- **Alt + koi bhi key** → normal (Alt+Tab, Alt+F4, Alt+F-keys, Alt+J…)
+- Ctrl / Shift / Win shortcuts → untouched
+
 | Setting | Kya karta hai |
 |---|---|
-| `Mode := "esc"` | Safe mode (default). Alt jaane deta hai, phir Esc bhej ke menu band karta hai. |
-| `Mode := "strict"` | Alt ka release browser tak hi nahi jaata. Agar `esc` se menu fir bhi khule to ye use karo. |
-| `OnlyInBrowsers := true` | Sirf listed browsers me lagu. `false` = poore Windows me (Notepad ka menu bhi). |
-| `Browsers` map | Apna browser add karo (Task Manager → Details me exe naam, e.g. `brave.exe`). |
-| `Enabled := false` | Script chalu par block off. |
+| `Mode := "esc"` | Safe (default). Alt jaane deta hai, phir Esc se menu band karta hai. |
+| `Mode := "strict"` | Alt ka release browser tak hi nahi jaata. Menu fir bhi jhalak jaye to ye karo. |
+| `OnlyInBrowsers := true` | Sirf browsers me lagu. `false` = poore Windows me. |
+| `Browsers` map | Apna browser exe add karo (Task Manager → Details). |
 
-Tray icon pe right-click → ON/OFF, mode switch, scope switch, Exit.
+---
 
-## Agar fir bhi dikkat ho
-- **Menu khulta hai 1 second ke liye** → `Mode := "strict"` karo.
-- **Alt+Tab / Alt+F4 slow ya block** → `OnlyInBrowsers` sach me `true` hai na, check karo; aur `SendMode "Input"` ko `"Event"` karke dekho.
-- **Browser list me naam nahi mil raha** → Task Manager → apne browser pe right-click → Properties → `.exe` naam `Browsers` map me add karo.
-- **Better alternative (100% clean)** → Windows Settings → Accessibility → Keyboard → "Underline access keys" **off** karo. Isse akela Alt menu hi nahi kholega, aur koi script bhi nahi chahiye. Ye try pehle: <ms-settings:easeofaccess-keyboard>
+## 3) Sabse aasan (script/extension ke bina)
 
-## Vs code / editors me bhi?
-`OnlyInBrowsers := false` karo — Notepad, VS Code, Explorer sab me akela Alt menu band ho jayega.
+`ms-settings:easeofaccess-keyboard` → **Underline access keys** OFF.
 
-## Note
-Antivirus / company policy kuch AutoHotkey scripts block karti hai. Us case me sirf
-"Underline access keys off" wala Windows setting wala rasta use karo — wo bilkul safe hai.
+Isse akela Alt Chrome me menu hi nahi kholega. Kuch machines par ye akela hi kaafi hota hai —
+pehle ye try kar lo, fir extension.
+
+---
+
+## Structure
+
+```
+extension/
+  manifest.json    MV3 manifest (commands: Alt+J)
+  background.js    service worker — Alt+J command -> active tab
+  content.js       solo-Alt guard + focus restore + Alt+J mapping
+  popup.html/js    settings UI
+keyboardfix.ahk    AHK v2 system-wide version
+README.md
+```
